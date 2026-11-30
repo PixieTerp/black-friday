@@ -71,6 +71,15 @@ td.r,th.r{text-align:right}
 a{color:var(--blue)}
 footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
 [hidden]{display:none!important}
+.fbar{border-top:1px solid var(--line);background:light-dark(#fff7f0,#1c1510);padding:6px 0}
+.fbar .wrap{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:center}
+.fx{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:16px;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.frac .num{padding:0 6px 3px;border-bottom:2.5px solid currentColor}
+.frac .den{padding:3px 6px 0}
+.fx.big{font-size:20px}.fcap{font-size:13px;color:var(--mute);text-align:center}
+.formula{text-align:center}
+.pm{min-width:48px;padding:0 12px;font-size:22px;background:var(--panel);color:var(--ink);border:2px solid var(--line)}
 .inv{border:3px solid var(--blue);border-radius:16px;padding:16px 18px;margin:18px 0}
 .inv h2{font:900 24px/1.15 Archivo;margin:0 0 4px}
 .bonus{display:inline-block;background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:14px;vertical-align:middle}
@@ -112,7 +121,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
   <a href="#part1" data-v="part1">Part 1</a>
   <a href="#part2" data-v="part2">Part 2</a>
   <a href="#submit" data-v="submit">Submit</a>
-</div></nav>
+</div><div class="fbar" id="fbar"><div class="wrap"><span class="fx "><span>% off =</span><span class="frac"><span class="num">old − new</span><span class="den">old</span></span><span>× 100%</span></span><span class="fcap" id="fcap">old = Nov 1 price (or the "Was" price for advertised)</span></div></div></nav>
 
 <main class="wrap">
   <section id="v-part1">
@@ -126,7 +135,7 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
     <div class="rule">
       <h2>Part 1 rules</h2>
       <p><b>Percent off</b> = how much you save, out of the starting price.</p>
-      <div class="formula">% off = (old price − new price) ÷ old price × 100</div>
+      <div class="formula"><span class="fx big"><span>% off =</span><span class="frac"><span class="num">old − new</span><span class="den">old</span></span><span>× 100%</span></span></div>
       <p><b>Advertised % off:</b> use the "Was" price on the red tag.</p>
       <p><b>Real % off:</b> use the <b>Nov 1</b> price on the chart. That is the regular price before the Black Friday hype.</p>
       <p><b>Real deal</b> = the real % off is <b>10% or more</b>. Less than that is a <b>fake deal</b>.</p>
@@ -139,8 +148,8 @@ footer{color:var(--mute);font-size:13px;padding:20px 0 40px}
     <div class="rule">
       <h2>Part 2 rules: harder</h2>
       <p>Real price trackers compare the sale price to the <b>lowest price before the sale</b>. Now you do too.</p>
-      <div class="formula">real % off = (lowest price before − Black Friday price) ÷ lowest price before × 100</div>
-      <p>If the Black Friday price is <b>higher</b> than the lowest price, your answer is <b>negative</b>. Example: −20 means you paid 20% MORE.</p>
+      <div class="formula"><span class="fx big"><span>% off =</span><span class="frac"><span class="num">old − new</span><span class="den">old</span></span><span>× 100%</span></span></div>
+      <p><b>old</b> = the LOWEST price before Black Friday. <b>new</b> = the Black Friday price.</p><p>If the Black Friday price is <b>higher</b> than the lowest price, your answer is <b>negative</b>. Example: −20 means you paid 20% MORE.</p><p><b>Phone tip:</b> type the number, then tap the <b>±</b> button to make it negative.</p>
       <p><b>Real deal</b> = 10% or more. Anything else is a <b>fake deal</b>.</p>
     </div>
     <div id="list2"></div>
@@ -225,7 +234,7 @@ function cardHTML(p,i){
   <div class="fig"><svg data-i="${i}" aria-label="Price history for ${p.name}"></svg></div>
   <p class="note">Price on each date. The red dot is Black Friday.</p>
   <div class="q"><label for="${p.id}-adv">a) Advertised % off (use the tag)</label><div class="row"><input type="number" inputmode="decimal" step="any" id="${p.id}-adv"> %</div></div>
-  <div class="q"><label for="${p.id}-real">b) Real % off, ${regQ}</label><div class="row"><input type="number" inputmode="decimal" step="any" id="${p.id}-real"> %</div></div>
+  <div class="q"><label for="${p.id}-real">b) Real % off, ${regQ}</label><div class="row">${p.part===2?`<button type="button" class="pm" data-pm="${p.id}-real" aria-label="Switch between positive and negative">±</button><input type="text" inputmode="decimal" autocomplete="off" id="${p.id}-real" style="width:9em">`:`<input type="number" inputmode="decimal" step="any" id="${p.id}-real">`} %</div></div>
   <div class="q"><span class="lab">c) Did the store raise the price before Black Friday?</span><div class="pick">${["Yes","No"].map(o=>`<label><input type="radio" name="${p.id}-up" value="${o}"><span>${o}</span></label>`).join("")}</div></div>
   <div class="q"><span class="lab">d) Verdict</span><div class="pick">${["Real","Fake"].map(o=>`<label><input type="radio" name="${p.id}-v" value="${o}"><span>${o} deal</span></label>`).join("")}</div></div>
   <button data-check="${i}">Check my answers</button>
@@ -256,7 +265,7 @@ const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
 document.querySelectorAll(".fig>svg").forEach(s=>ro.observe(s));
 
 function readP(p){
-  const a=$(p.id+"-adv").value,r=$(p.id+"-real").value;
+  const a=$(p.id+"-adv").value,r=$(p.id+"-real").value.replace(/[−–]/g,"-").replace(/\s/g,"");
   const u=document.querySelector(`input[name="${p.id}-up"]:checked`),v=document.querySelector(`input[name="${p.id}-v"]:checked`);
   return {adv:a,real:r,up:u?u.value:"",v:v?v.value:""};
 }
@@ -328,10 +337,13 @@ $("send").addEventListener("click",async()=>{
   catch(e){msg.textContent="Couldn't send from here. Use Copy my card below instead."}
   $("send").disabled=false;
 });
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(!b)return;const i=$(b.dataset.pm);
+  let v=i.value.replace(/[−–]/g,"-").trim();i.value=v.startsWith("-")?v.slice(1):"-"+v;i.dispatchEvent(new Event("input",{bubbles:true}));i.focus();});
 function route(){
   const v=["part1","part2","submit"].includes(location.hash.slice(1))?location.hash.slice(1):"part1";
   ["part1","part2","submit"].forEach(k=>$("v-"+k).hidden=k!==v);
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  $("fbar").hidden=v==="submit";$("fcap").textContent=v==="part2"?"Part 2: old = LOWEST price before Black Friday · new = Black Friday price":"Part 1: old = Nov 1 price (or the \"Was\" price for advertised) · new = sale price";
   document.querySelectorAll(".fig>svg").forEach(draw);
 }
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
